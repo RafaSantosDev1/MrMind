@@ -98,7 +98,7 @@ export function extractApiErrorMessage(error: unknown, fallback: string): string
   return normalized.detail || fallback;
 }
 
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 65_000;
 
 export const apiHttpInterceptor: HttpInterceptorFn = (req, next) => {
   const i18n = inject(I18nService);

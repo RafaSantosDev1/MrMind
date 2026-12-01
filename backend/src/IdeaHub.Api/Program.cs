@@ -8,6 +8,7 @@ using IdeaHub.Application.Common;
 using IdeaHub.Infrastructure;
 using IdeaHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -80,14 +81,19 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddCors();
 builder.Services
     .AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>()
     .Configure<IConfiguration>((options, config) =>
     {
-        var allowedOrigins = config
-            .GetSection("Cors:AllowedOrigins")
-            .Get<string[]>() ?? Array.Empty<string>();
+        var allowedOrigins = GetAllowedOrigins(config);
 
         options.AddPolicy("FrontendCors", policy =>
         {
@@ -174,8 +180,23 @@ if (!app.Environment.IsEnvironment("Testing"))
             await DevelopmentSeeder.SeedAsync(dbContext);
         }
     }
+    else if (dbContext.Database.IsNpgsql())
+    {
+        var autoMigrate = app.Configuration.GetValue<bool?>("Database:AutoMigrate") ?? true;
+        if (autoMigrate)
+        {
+            await dbContext.Database.MigrateAsync();
+        }
+
+        var seedIfEmpty = app.Configuration.GetValue<bool?>("Database:SeedIfEmpty") ?? true;
+        if (seedIfEmpty)
+        {
+            await DevelopmentSeeder.SeedAsync(dbContext);
+        }
+    }
 }
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
@@ -185,7 +206,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
+var hasHttpsPort = !string.IsNullOrWhiteSpace(app.Configuration["HTTPS_PORT"]) ||
+                   !string.IsNullOrWhiteSpace(app.Configuration["ASPNETCORE_HTTPS_PORTS"]);
+var isBehindProxyPort = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PORT"));
+
+if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing") && hasHttpsPort && !isBehindProxyPort)
 {
     app.UseHttpsRedirection();
 }
@@ -216,6 +241,30 @@ static string GetClientPartitionKey(HttpContext context)
     }
 
     return context.Connection.RemoteIpAddress?.ToString() ?? "local";
+}
+
+static string[] GetAllowedOrigins(IConfiguration config)
+{
+    var section = config.GetSection("Cors:AllowedOrigins");
+    var singleValue = section.Value;
+    if (!string.IsNullOrWhiteSpace(singleValue))
+    {
+        return singleValue
+            .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToArray();
+    }
+
+    var arrayValues = section.Get<string[]>();
+    if (arrayValues is { Length: > 0 })
+    {
+        return arrayValues
+            .SelectMany(value => value.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToArray();
+    }
+
+    return Array.Empty<string>();
 }
 
 static bool IsOriginAllowed(string origin, string[] configuredOrigins)

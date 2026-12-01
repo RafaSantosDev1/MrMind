@@ -220,6 +220,33 @@ public sealed class AppDbContextTests
     }
 
     [Fact]
+    public void AddInfrastructure_Configures_Npgsql_From_DatabaseUrl_Uri()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["DATABASE_URL"] = "postgresql://myuser:p%40ss%231@ep-demo.eu-central-1.aws.neon.tech:5432/neondb?sslmode=require"
+            })
+            .Build();
+
+        var services = new ServiceCollection();
+        services.AddInfrastructure(configuration);
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        Assert.True(dbContext.Database.IsNpgsql());
+        var parsed = dbContext.Database.GetConnectionString();
+        Assert.NotNull(parsed);
+        Assert.Contains("Host=ep-demo.eu-central-1.aws.neon.tech", parsed);
+        Assert.Contains("Database=neondb", parsed);
+        Assert.Contains("Username=myuser", parsed);
+        Assert.Contains("Password=p@ss#1", parsed);
+        Assert.Contains("SSL Mode=Require", parsed);
+    }
+
+    [Fact]
     public async Task DevelopmentSeeder_Seeds_Sample_Multilingual_Ideas_Idempotently()
     {
         await using var connection = await CreateOpenConnectionAsync();

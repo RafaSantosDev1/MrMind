@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.db-journal
+**/*.sqlite*
+**/*.user
+**/*.suo
+.vs/
+TestResults/
+tests/
+appsettings.*.local.json
+appsettings.Production.json

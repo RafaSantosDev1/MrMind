@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: mrmind-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__Provider
+        value: PostgreSQL
+      - key: Database__AutoMigrate
+        value: "true"
+      - key: Database__SeedIfEmpty
+        value: "true"
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Cors__AllowedOrigins
+        value: https://mrmind.vercel.app,https://*.vercel.app
+      - key: AgentAuth__ApiKey
+        generateValue: true

@@ -1,6 +1,7 @@
 # MrMind
 A test project to try to find new ideas about everything.
 
+# Browser link:
 https://mrmind.vercel.app/
 
 Copyright (c) 2026 [Seu Nome ou Nome da Empresa]

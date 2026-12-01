@@ -1,0 +1,17 @@
+.agents/
+├── agents/
+│   ├── platform-orchestrator.md
+│   ├── backend-dotnet-api.md
+│   ├── database-management.md
+│   ├── frontend-angular-ui.md
+│   ├── frontend-design-system.md
+│   ├── idea-hunter-discovery.md
+│   └── idea-organizer-multilang.md
+└── skills/
+    ├── platform-orchestrator/SKILL.md
+    ├── backend-dotnet-api/SKILL.md
+    ├── database-management/SKILL.md
+    ├── frontend-angular-ui/SKILL.md
+    ├── frontend-design-system/SKILL.md
+    ├── idea-hunter-discovery/SKILL.md
+    └── idea-organizer-multilang/SKILL.md

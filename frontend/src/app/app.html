@@ -1,0 +1,104 @@
+<a class="skip-link visually-hidden" href="#main-content">
+  {{ 'app.skipToContent' | t }}
+</a>
+
+<div class="editorial-shell">
+  <header class="app-topbar">
+    <a class="app-brand" routerLink="/" (click)="closeMobileMenu()">
+      <span class="app-brand__mark mono-meta" aria-hidden="true">MM</span>
+      <span class="app-brand__name">MrMind</span>
+    </a>
+
+    <button
+      type="button"
+      class="btn btn--ghost btn--icon btn--sm app-menu-toggle"
+      aria-controls="primary-nav"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      [attr.aria-label]="(mobileMenuOpen() ? 'app.menuCloseLabel' : 'app.menuOpenLabel') | t"
+      (click)="toggleMobileMenu()"
+    >
+      <app-icon [name]="mobileMenuOpen() ? 'x' : 'menu'" [size]="20" />
+    </button>
+
+    <nav
+      id="primary-nav"
+      class="app-nav"
+      [class.is-open]="mobileMenuOpen()"
+      [attr.aria-label]="'app.navAriaLabel' | t"
+    >
+      <a
+        class="btn btn--ghost btn--sm"
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMobileMenu()"
+      >
+        <app-icon name="search" [size]="16" />
+        {{ 'app.explore' | t }}
+      </a>
+      <a
+        class="btn btn--secondary btn--sm"
+        routerLink="/submit"
+        routerLinkActive="is-active"
+        (click)="closeMobileMenu()"
+      >
+        <app-icon name="plus" [size]="16" />
+        {{ 'app.submitIdea' | t }}
+      </a>
+
+      <div class="app-lang-picker">
+        <label class="visually-hidden" for="ui-locale-select">
+          {{ 'app.languageSwitcherLabel' | t }}
+        </label>
+        <app-icon name="globe" [size]="16" />
+        <select
+          id="ui-locale-select"
+          class="form-select form-select--compact mono-meta"
+          [attr.aria-label]="'app.languageSwitcherLabel' | t"
+          [value]="i18n.locale()"
+          (change)="onLocaleChange($any($event.target).value)"
+        >
+          @for (opt of i18n.options; track opt.code) {
+            <option [value]="opt.code">{{ opt.shortLabel }} · {{ opt.nativeLabel }}</option>
+          }
+        </select>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-footer__brand">
+      <span>{{ 'footer.tagline' | t }}</span>
+    </div>
+
+    <nav class="app-footer__links" aria-label="Legal">
+      <a class="app-footer__link" routerLink="/privacidade">
+        <app-icon name="shield-check" [size]="16" />
+        {{ 'footer.privacy' | t }}
+      </a>
+      <a class="app-footer__link" routerLink="/cookies">
+        <app-icon name="cookie" [size]="16" />
+        {{ 'footer.cookies' | t }}
+      </a>
+      <a class="app-footer__link" routerLink="/termos">
+        <app-icon name="file-text" [size]="16" />
+        {{ 'footer.terms' | t }}
+      </a>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        (click)="cookieConsent.openPreferences()"
+      >
+        <app-icon name="sliders-horizontal" [size]="16" />
+        {{ 'footer.manageCookies' | t }}
+      </button>
+    </nav>
+  </footer>
+</div>
+
+<app-toast-container />
+<app-cookie-banner />

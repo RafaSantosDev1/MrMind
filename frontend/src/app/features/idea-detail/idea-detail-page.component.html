@@ -1,0 +1,369 @@
+<section class="detail-page" [attr.aria-label]="'detail.regionAria' | t">
+  <nav class="detail-nav" [attr.aria-label]="'detail.secondaryNavAria' | t">
+    <a class="btn btn--ghost btn--sm" routerLink="/">
+      <app-icon name="arrow-left" [size]="16" />
+      {{ 'detail.backToArchive' | t }}
+    </a>
+    <a class="btn btn--secondary btn--sm" routerLink="/submit">
+      <app-icon name="plus" [size]="16" />
+      {{ 'detail.submitNew' | t }}
+    </a>
+  </nav>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="detail-card skeleton-card" aria-busy="true" [attr.aria-label]="'detail.loadingAria' | t">
+        <div class="skeleton-card__row">
+          <span class="skeleton skeleton-pill"></span>
+          <span class="skeleton skeleton-pill"></span>
+        </div>
+        <span class="skeleton skeleton-line skeleton-line--title"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line skeleton-line--short"></span>
+      </div>
+    }
+
+    @case ('error') {
+      <section class="state-panel state-panel--error" role="alert">
+        <div class="state-panel__icon" aria-hidden="true">
+          <app-icon name="alert-triangle" [size]="24" />
+        </div>
+        <h1 class="state-panel__title">{{ 'detail.errorTitle' | t }}</h1>
+        <p class="state-panel__description">{{ state().errorMessage }}</p>
+        <div class="state-panel__actions">
+          <button type="button" class="btn btn--primary" (click)="retry()">
+            <app-icon name="rotate-ccw" [size]="16" />
+            {{ 'detail.retry' | t }}
+          </button>
+          <a class="btn btn--secondary" routerLink="/">{{ 'detail.returnArchive' | t }}</a>
+        </div>
+      </section>
+    }
+
+    @case ('ready') {
+      @if (state().idea; as idea) {
+        <article class="detail-layout">
+          <header class="detail-header">
+            <div class="detail-header__badges">
+              <span class="badge badge-category" [attr.data-category]="idea.opportunityType">
+                <app-icon [name]="categoryIcon()" [size]="16" />
+                {{ categoryLabel() }}
+              </span>
+              <span class="pill-origin" [attr.data-origin]="origin().dataOrigin">
+                <app-icon [name]="origin().icon" [size]="16" />
+                {{ origin().label }}
+              </span>
+              <span class="badge badge-status" [attr.data-status]="idea.status">
+                {{ statusLabel() }}
+              </span>
+              <span class="pill-lang">{{ languagePair() }}</span>
+              @if (idea.originCountry) {
+                <span class="country-chip">{{ idea.originCountry }}</span>
+              }
+
+              <button
+                type="button"
+                class="like-btn"
+                [class.is-liked]="hasLiked()"
+                [disabled]="liking()"
+                [attr.aria-pressed]="hasLiked()"
+                [attr.aria-label]="
+                  (hasLiked() ? 'detail.unlikeAria' : 'detail.likeAria') | t: { count: idea.likeCount }
+                "
+                (click)="onLike()"
+              >
+                <app-icon name="heart" [size]="16" [filled]="hasLiked()" />
+                <span>
+                  {{ idea.likeCount }}
+                  {{ (idea.likeCount === 1 ? 'detail.likeSingular' : 'detail.likePlural') | t }}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm share-btn"
+                (click)="onShare()"
+              >
+                <app-icon name="share-2" [size]="16" />
+                {{ 'detail.shareButton' | t }}
+              </button>
+            </div>
+
+            <h1 class="editorial-title detail-header__title" dir="auto">{{ idea.title }}</h1>
+
+            <div class="detail-header__meta mono-meta">
+              @if (idea.niche) {
+                <span>{{ 'detail.nicheLabel' | t }} <strong dir="auto">{{ idea.niche }}</strong></span>
+              }
+              <span>
+                <app-icon name="message-circle" [size]="16" />
+                {{ idea.commentCount }}
+                {{ (idea.commentCount === 1 ? 'detail.commentSingular' : 'detail.commentPlural') | t }}
+              </span>
+              <span>{{ 'detail.createdAtLabel' | t }} {{ idea.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span>{{ 'detail.updatedAtLabel' | t }} {{ idea.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          </header>
+
+          <section class="detail-card" aria-labelledby="normalized-heading">
+            <div class="detail-card__head">
+              <h2 id="normalized-heading" class="text-subheading">
+                {{ 'detail.normalizedTitle' | t: { lang: idea.workingLanguage.toUpperCase() } }}
+              </h2>
+              <span class="pill-lang">
+                {{ 'detail.workingLangPill' | t: { label: workingLanguageLabel() } }}
+              </span>
+            </div>
+
+            <p class="editorial-prose" dir="auto">{{ idea.normalizedSummary }}</p>
+
+            @if (idea.tags.length > 0) {
+              <div class="detail-card__tags" [attr.aria-label]="'detail.tagsAria' | t">
+                @for (tag of idea.tags; track $index) {
+                  <span class="tag-chip" dir="auto">{{ tag }}</span>
+                }
+              </div>
+            }
+          </section>
+
+          <details
+            class="detail-card original-panel"
+            [open]="showOriginalExpanded()"
+            (toggle)="toggleOriginal($any($event.target).open)"
+          >
+            <summary class="original-panel__summary">
+              <span class="text-subheading">{{ 'detail.originalPanelTitle' | t }}</span>
+              <span class="pill-lang">
+                {{ 'detail.originalLangPill' | t: { label: originalLanguageLabel() } }}
+              </span>
+            </summary>
+
+            <div class="original-panel__content">
+              @if (idea.originalTitle) {
+                <div>
+                  <span class="text-caption">{{ 'detail.originalTitleCaption' | t }}</span>
+                  <h3 class="original-panel__title" dir="auto">{{ idea.originalTitle }}</h3>
+                </div>
+              }
+
+              <div>
+                <span class="text-caption">{{ 'detail.originalContentCaption' | t }}</span>
+                <p class="editorial-prose original-panel__text" dir="auto">
+                  {{ idea.originalContent }}
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <section class="detail-card" aria-labelledby="signals-heading">
+            <h2 id="signals-heading" class="text-subheading">{{ 'detail.signalsTitle' | t }}</h2>
+
+            <div class="signals-grid">
+              <div class="signal-item">
+                <span class="text-caption">{{ 'detail.potentialLabel' | t }}</span>
+                <div
+                  class="trend-meter"
+                  [attr.data-level]="potentialTrend().level"
+                  [attr.aria-label]="'detail.potentialAria' | t: { score: potentialTrend().formatted }"
+                >
+                  <span class="trend-meter__bar" aria-hidden="true">
+                    <span
+                      class="trend-meter__fill"
+                      [style.--trend-value]="potentialTrend().percent"
+                    ></span>
+                  </span>
+                  <span class="trend-meter__score">{{ potentialTrend().formatted }}</span>
+                </div>
+              </div>
+
+              <div class="signal-item">
+                <span class="text-caption">{{ 'detail.validationLabel' | t }}</span>
+                <div
+                  class="trend-meter"
+                  [attr.data-level]="validationTrend().level"
+                  [attr.aria-label]="'detail.validationAria' | t: { score: validationTrend().formatted }"
+                >
+                  <span class="trend-meter__bar" aria-hidden="true">
+                    <span
+                      class="trend-meter__fill"
+                      [style.--trend-value]="validationTrend().percent"
+                    ></span>
+                  </span>
+                  <span class="trend-meter__score">{{ validationTrend().formatted }}</span>
+                </div>
+              </div>
+
+              @if (safeReferenceUrl(); as refUrl) {
+                <div class="signal-item">
+                  <span class="text-caption">{{ 'detail.referenceUrlCaption' | t }}</span>
+                  <a
+                    class="detail-link"
+                    [href]="refUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <app-icon name="external-link" [size]="16" />
+                    {{ refUrl }}
+                  </a>
+                </div>
+              }
+
+              @if (idea.sourceIdentifier) {
+                <div class="signal-item">
+                  <span class="text-caption">{{ 'detail.sourceIdentifierCaption' | t }}</span>
+                  <span class="mono-meta" dir="auto">{{ idea.sourceIdentifier }}</span>
+                </div>
+              }
+
+              @if (idea.duplicateOfIdeaId; as dupId) {
+                <div class="signal-item">
+                  <span class="text-caption">{{ 'detail.duplicateOfCaption' | t }}</span>
+                  <a class="detail-link mono-meta" [routerLink]="['/ideas', dupId]">
+                    {{ dupId }}
+                  </a>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="detail-card" aria-labelledby="comments-heading">
+            <div class="detail-card__head">
+              <h2 id="comments-heading" class="text-subheading">
+                <app-icon name="message-circle" [size]="20" />
+                {{ 'detail.commentsTitle' | t: { count: idea.commentCount } }}
+              </h2>
+              <button
+                type="button"
+                class="like-btn"
+                [class.is-liked]="hasLiked()"
+                [disabled]="liking()"
+                [attr.aria-pressed]="hasLiked()"
+                (click)="onLike()"
+              >
+                <app-icon name="heart" [size]="16" [filled]="hasLiked()" />
+                <span>
+                  {{ idea.likeCount }}
+                  {{ (idea.likeCount === 1 ? 'detail.likeSingular' : 'detail.likePlural') | t }}
+                </span>
+              </button>
+            </div>
+
+            @if (commentError(); as errMsg) {
+              <div class="inline-banner inline-banner--error" role="alert">
+                <span>{{ errMsg }}</span>
+              </div>
+            }
+
+            <form class="form-stack" [formGroup]="commentForm" novalidate (ngSubmit)="onCommentSubmit()">
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label class="form-label" for="comment-author">
+                    {{ 'detail.commentAuthorLabel' | t }}
+                  </label>
+                  <input
+                    id="comment-author"
+                    type="text"
+                    class="form-input"
+                    maxlength="80"
+                    dir="auto"
+                    [placeholder]="'detail.commentAuthorPlaceholder' | t"
+                    formControlName="authorName"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="comment-language">
+                    {{ 'detail.commentLangLabel' | t }}
+                  </label>
+                  <select
+                    id="comment-language"
+                    class="form-select"
+                    formControlName="languageCode"
+                  >
+                    <option value="">{{ 'detail.commentLangUnset' | t }}</option>
+                    @for (lang of languageOptions(); track lang.value) {
+                      <option [value]="lang.value">{{ lang.label }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label form-label--required" for="comment-content">
+                  {{ 'detail.commentContentLabel' | t }}
+                </label>
+                <textarea
+                  id="comment-content"
+                  class="form-textarea"
+                  rows="3"
+                  dir="auto"
+                  formControlName="content"
+                  [placeholder]="'detail.commentContentPlaceholder' | t"
+                  [attr.aria-invalid]="isCommentContentInvalid() ? 'true' : 'false'"
+                  [attr.aria-describedby]="isCommentContentInvalid() ? 'comment-content-error' : null"
+                ></textarea>
+                @if (isCommentContentInvalid()) {
+                  <p id="comment-content-error" class="form-error">
+                    {{ 'detail.commentContentError' | t }}
+                  </p>
+                }
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary btn--sm" [disabled]="postingComment()">
+                  @if (postingComment()) {
+                    {{ 'detail.commentPosting' | t }}
+                  } @else {
+                    {{ 'detail.commentSubmit' | t }}
+                  }
+                </button>
+              </div>
+            </form>
+
+            @if (idea.comments.length > 0) {
+              <div class="comments-list">
+                @for (comment of idea.comments; track comment.id) {
+                  <article class="comment-card">
+                    <header class="comment-card__meta">
+                      <span class="comment-card__author" dir="auto">{{ comment.authorName }}</span>
+                      <span>
+                        @if (comment.languageCode) {
+                          <span class="pill-lang">{{ formatCommentLanguage(comment.languageCode) }}</span>
+                        }
+                        {{ comment.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                      </span>
+                    </header>
+                    <p class="comment-card__body" dir="auto">{{ comment.content }}</p>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="text-caption">
+                {{ 'detail.commentsEmpty' | t }}
+              </p>
+            }
+          </section>
+
+          @if (idea.translations.length > 0) {
+            <section class="detail-card" aria-labelledby="translations-heading">
+              <h2 id="translations-heading" class="text-subheading">
+                {{ 'detail.translationsTitle' | t }}
+              </h2>
+
+              <div class="translations-list">
+                @for (translation of idea.translations; track translation.languageCode) {
+                  <article class="translation-item">
+                    <span class="pill-lang">{{ translation.languageCode.toUpperCase() }}</span>
+                    <h3 class="translation-item__title" dir="auto">{{ translation.title }}</h3>
+                    <p class="editorial-prose" dir="auto">{{ translation.summary }}</p>
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        </article>
+      }
+    }
+  }
+</section>

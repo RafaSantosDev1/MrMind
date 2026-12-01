@@ -1,0 +1,183 @@
+<section class="submit-page" aria-labelledby="submit-heading">
+  <header class="editorial-header">
+    <div class="editorial-header__content">
+      <span class="editorial-header__eyebrow">{{ 'submit.eyebrow' | t }}</span>
+      <h1 id="submit-heading" class="editorial-title">{{ 'submit.title' | t }}</h1>
+      <p class="editorial-header__subtitle">
+        {{ 'submit.subtitle' | t }}
+      </p>
+    </div>
+
+    <div class="editorial-header__actions">
+      <a class="btn btn--ghost" routerLink="/">
+        <app-icon name="arrow-left" [size]="16" />
+        {{ 'submit.backToArchive' | t }}
+      </a>
+    </div>
+  </header>
+
+  @if (createdIdea(); as idea) {
+    <div class="inline-banner inline-banner--success" role="status" aria-live="polite">
+      <div class="submit-feedback">
+        <strong>{{ 'submit.successPrefix' | t }}</strong>
+        <span dir="auto">{{ idea.title }}</span>
+        <span class="mono-meta">
+          ({{ formatCategory(idea) }} · {{ formatLanguages(idea) }})
+        </span>
+      </div>
+      <a class="btn btn--primary btn--sm" [routerLink]="['/ideas', idea.id]">
+        {{ 'submit.viewCreated' | t }}
+      </a>
+    </div>
+  }
+
+  @if (submitError(); as errorMsg) {
+    <div class="inline-banner inline-banner--error" role="alert">
+      <span>{{ errorMsg }}</span>
+    </div>
+  }
+
+  <form
+    class="submit-card form-stack"
+    [formGroup]="form"
+    novalidate
+    (ngSubmit)="onSubmit()"
+  >
+    <div class="form-field">
+      <label class="form-label form-label--required" for="rawContent">
+        {{ 'submit.rawContentLabel' | t }}
+      </label>
+      <span id="rawContent-hint" class="form-hint">
+        {{ 'submit.rawContentHint' | t }}
+      </span>
+      <textarea
+        id="rawContent"
+        class="form-textarea"
+        dir="auto"
+        rows="6"
+        formControlName="rawContent"
+        [placeholder]="'submit.rawContentPlaceholder' | t"
+        [attr.aria-invalid]="isFieldInvalid('rawContent') ? 'true' : 'false'"
+        [attr.aria-describedby]="getDescribedBy('rawContent', 'rawContent-hint', 'rawContent-error')"
+      ></textarea>
+      @if (isFieldInvalid('rawContent')) {
+        <p id="rawContent-error" class="form-error">
+          {{ getRawContentErrorMessage() }}
+        </p>
+      }
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-field">
+        <label class="form-label" for="declaredLanguage">
+          {{ 'submit.declaredLanguageLabel' | t }}
+        </label>
+        <span id="declaredLanguage-hint" class="form-hint">
+          {{ 'submit.declaredLanguageHint' | t }}
+        </span>
+        <select
+          id="declaredLanguage"
+          class="form-select"
+          formControlName="declaredLanguage"
+          aria-describedby="declaredLanguage-hint"
+          (change)="onDeclaredLanguageChange()"
+        >
+          <option value="">{{ 'submit.autoDetectOption' | t }}</option>
+          @for (lang of languageOptions(); track lang.value) {
+            <option [value]="lang.value">{{ lang.label }}</option>
+          }
+          <option [value]="customLanguageSentinel">{{ 'submit.customLanguageOption' | t }}</option>
+        </select>
+
+        @if (isCustomLanguageSelected()) {
+          <input
+            id="customDeclaredLanguage"
+            type="text"
+            class="form-input"
+            maxlength="10"
+            [placeholder]="'submit.customLanguagePlaceholder' | t"
+            [value]="customLanguageCode()"
+            (input)="onCustomLanguageInput($any($event.target).value)"
+            [attr.aria-invalid]="customLanguageError() ? 'true' : 'false'"
+            [attr.aria-describedby]="customLanguageError() ? 'customDeclaredLanguage-error' : null"
+          />
+          @if (customLanguageError(); as langErr) {
+            <p id="customDeclaredLanguage-error" class="form-error">{{ langErr }}</p>
+          }
+        }
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="referenceUrl">
+          {{ 'submit.referenceUrlLabel' | t }}
+        </label>
+        <span id="referenceUrl-hint" class="form-hint">
+          {{ 'submit.referenceUrlHint' | t }}
+        </span>
+        <input
+          id="referenceUrl"
+          type="url"
+          class="form-input"
+          formControlName="referenceUrl"
+          [placeholder]="'submit.referenceUrlPlaceholder' | t"
+          [attr.aria-invalid]="isFieldInvalid('referenceUrl') ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            getDescribedBy('referenceUrl', 'referenceUrl-hint', 'referenceUrl-error')
+          "
+        />
+        @if (isFieldInvalid('referenceUrl')) {
+          <p id="referenceUrl-error" class="form-error">
+            {{ getReferenceUrlErrorMessage() }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="authorNotes">
+        {{ 'submit.authorNotesLabel' | t }}
+      </label>
+      <span id="authorNotes-hint" class="form-hint">
+        {{ 'submit.authorNotesHint' | t }}
+      </span>
+      <textarea
+        id="authorNotes"
+        class="form-textarea submit-card__notes"
+        dir="auto"
+        rows="3"
+        formControlName="authorNotes"
+        [placeholder]="'submit.authorNotesPlaceholder' | t"
+        [attr.aria-invalid]="isFieldInvalid('authorNotes') ? 'true' : 'false'"
+        [attr.aria-describedby]="
+          getDescribedBy('authorNotes', 'authorNotes-hint', 'authorNotes-error')
+        "
+      ></textarea>
+      @if (isFieldInvalid('authorNotes')) {
+        <p id="authorNotes-error" class="form-error">
+          {{ 'submit.authorNotesMaxLength' | t }}
+        </p>
+      }
+    </div>
+
+    <div class="legal-notice" role="note">
+      <app-icon name="shield-check" [size]="16" />
+      <span>
+        {{ 'submit.legalNoticePrefix' | t }}
+        <a routerLink="/termos">{{ 'submit.termsLink' | t }}</a>
+        {{ 'submit.andWord' | t }}
+        <a routerLink="/privacidade">{{ 'submit.privacyLink' | t }}</a>.
+      </span>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn--ghost" routerLink="/">{{ 'submit.cancel' | t }}</a>
+      <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+        @if (submitting()) {
+          {{ 'submit.submitting' | t }}
+        } @else {
+          {{ 'submit.submitButton' | t }}
+        }
+      </button>
+    </div>
+  </form>
+</section>

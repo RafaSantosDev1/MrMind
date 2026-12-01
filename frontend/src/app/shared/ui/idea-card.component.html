@@ -1,0 +1,127 @@
+<article class="idea-card idea-card--interactive">
+  <header class="idea-card__header">
+    <div class="idea-card__meta-group">
+      <span class="badge badge-category" [attr.data-category]="idea().opportunityType">
+        <app-icon [name]="categoryIcon()" [size]="16" />
+        {{ categoryLabel() }}
+      </span>
+      <span class="pill-origin" [attr.data-origin]="origin().dataOrigin">
+        <app-icon [name]="origin().icon" [size]="16" />
+        {{ origin().label }}
+      </span>
+    </div>
+
+    <div class="idea-card__meta-aside">
+      @if (idea().originCountry) {
+        <span
+          class="country-chip"
+          [attr.aria-label]="'card.countryAria' | t: { country: idea().originCountry || '' }"
+        >
+          {{ idea().originCountry }}
+        </span>
+      }
+      <span class="badge badge-status" [attr.data-status]="idea().status">
+        {{ statusLabel() }}
+      </span>
+    </div>
+  </header>
+
+  <div class="idea-card__body">
+    <h3 class="idea-card__title" dir="auto">{{ idea().title }}</h3>
+    <p class="idea-card__summary" dir="auto">{{ idea().normalizedSummary }}</p>
+
+    <div class="idea-card__lang-origin">
+      <span
+        class="pill-lang"
+        [attr.title]="originalLanguageLabel()"
+        [attr.aria-label]="
+          'card.languageAria' | t: { pair: languagePair(), label: originalLanguageLabel() }
+        "
+      >
+        {{ languagePair() }}
+      </span>
+      <span>
+        {{ 'card.originalLabel' | t }}
+        <strong class="mono-meta" [attr.title]="originalLanguageLabel()">
+          {{ originalLanguageLabel() }}
+        </strong>
+        @if (idea().niche) {
+          · <span dir="auto">{{ idea().niche }}</span>
+        }
+      </span>
+    </div>
+  </div>
+
+  <footer class="idea-card__footer">
+    @if (visibleTags().length > 0) {
+      <div class="idea-card__tags" [attr.aria-label]="'card.tagsAria' | t">
+        @for (tag of visibleTags(); track $index) {
+          <span class="tag-chip" dir="auto">{{ tag }}</span>
+        }
+        @if (overflowTagsCount() > 0) {
+          <span
+            class="tag-chip tag-chip--overflow"
+            [attr.aria-label]="'card.moreTagsAria' | t: { count: overflowTagsCount() }"
+          >
+            +{{ overflowTagsCount() }}
+          </span>
+        }
+      </div>
+    }
+
+    <div class="idea-card__signals">
+      <div class="engagement-bar">
+        <button
+          type="button"
+          class="like-btn"
+          [class.is-liked]="hasLiked()"
+          [disabled]="liking()"
+          [attr.aria-pressed]="hasLiked()"
+          [attr.aria-label]="
+            (hasLiked() ? 'card.unlikeAria' : 'card.likeAria') | t: { count: idea().likeCount }
+          "
+          (click)="onToggleLike()"
+        >
+          <app-icon name="heart" [size]="16" [filled]="hasLiked()" />
+          <span>{{ idea().likeCount }}</span>
+        </button>
+
+        <a
+          class="comment-count-pill"
+          [routerLink]="['/ideas', idea().id]"
+          [attr.aria-label]="'card.commentsAria' | t: { count: idea().commentCount }"
+        >
+          <app-icon name="message-circle" [size]="16" />
+          <span>{{ idea().commentCount }}</span>
+        </a>
+
+        <button
+          type="button"
+          class="btn btn--ghost btn--icon btn--sm share-btn"
+          [attr.aria-label]="'card.shareAria' | t"
+          (click)="onShare()"
+        >
+          <app-icon name="share-2" [size]="16" />
+        </button>
+
+        <div
+          class="trend-meter"
+          [attr.data-level]="trend().level"
+          [attr.aria-label]="'card.potentialAria' | t: { score: trend().formatted }"
+        >
+          <span class="trend-meter__bar" aria-hidden="true">
+            <span class="trend-meter__fill" [style.--trend-value]="trend().percent"></span>
+          </span>
+          <span class="trend-meter__score">{{ trend().formatted }}</span>
+        </div>
+      </div>
+
+      <div class="idea-card__actions">
+        <a class="btn btn--secondary btn--sm" [routerLink]="['/ideas', idea().id]">
+          {{ 'card.openDetail' | t }}
+          <app-icon name="arrow-right" [size]="16" />
+        </a>
+      </div>
+    </div>
+  </footer>
+</article>

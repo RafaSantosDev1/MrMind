@@ -12,6 +12,7 @@
 
 # Environment files
 /.env
+appsettings.*.local.json
 
 # Angular CLI and build artefacts
 /.angular-cli.json
@@ -19,6 +20,16 @@
 
 # TypeScript cache
 *.tsbuildinfo
+
+# .NET / C#
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.db
+*.sqlite
+TestResults/
 
 # Logs
 npm-debug.log*

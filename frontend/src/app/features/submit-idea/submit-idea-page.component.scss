@@ -1,0 +1,25 @@
+.submit-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.submit-card {
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+
+  &__notes {
+    min-block-size: 5rem;
+  }
+}
+
+.submit-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

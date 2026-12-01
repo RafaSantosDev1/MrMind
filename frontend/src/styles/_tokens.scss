@@ -1,0 +1,326 @@
+// ==========================================================================
+// Design System: Arquivo Curatorial Moderno
+// _tokens.scss — Única fonte de verdade para cores, tipografia, espaçamento,
+// raios, elevação, larguras de leitura e badges semânticos.
+// Nenhuma cor hardcoded deve existir fora deste ficheiro.
+// ==========================================================================
+
+@mixin _dark-theme-tokens {
+  // Superfícies (grafite suave editorial)
+  --color-bg: #141413;
+  --color-surface: #1c1c1a;
+  --color-surface-subtle: #262522;
+  --color-surface-elevated: #242320;
+  --color-surface-hover: #23221f;
+
+  // Texto (WCAG AA >= 4.5:1 sobre superfícies escuras)
+  --color-text-primary: #f3f1ec;
+  --color-text-secondary: #b8b4aa;
+  --color-text-muted: #9e9a90;
+  --color-text-inverse: #141413;
+
+  // Bordas e divisores (border-strong >= 3:1 para controlos de formulário)
+  --color-border: #32302c;
+  --color-border-subtle: #292824;
+  --color-border-strong: #736f66;
+
+  // Acento e interação
+  --color-accent: #60a5fa;
+  --color-accent-hover: #93c5fd;
+  --color-accent-subtle: rgba(96, 165, 250, 0.14);
+  --color-accent-solid: #2563eb;
+  --color-accent-solid-hover: #1d4ed8;
+  --color-accent-solid-fg: #ffffff;
+  --color-focus-ring: #60a5fa;
+
+  // Seleção e scrollbars
+  --color-selection-bg: rgba(96, 165, 250, 0.28);
+  --color-selection-fg: #f3f1ec;
+  --color-scrollbar-track: #1c1c1a;
+  --color-scrollbar-thumb: #68645c;
+
+  // Feedback semântico
+  --color-success-bg: rgba(52, 211, 153, 0.15);
+  --color-success-fg: #6ee7b7;
+  --color-success-border: rgba(52, 211, 153, 0.32);
+
+  --color-warning-bg: rgba(251, 191, 36, 0.15);
+  --color-warning-fg: #fcd34d;
+  --color-warning-border: rgba(251, 191, 36, 0.32);
+
+  --color-danger-bg: rgba(248, 113, 113, 0.16);
+  --color-danger-fg: #fca5a5;
+  --color-danger-border: rgba(248, 113, 113, 0.34);
+
+  --color-info-bg: rgba(96, 165, 250, 0.15);
+  --color-info-fg: #93c5fd;
+  --color-info-border: rgba(96, 165, 250, 0.32);
+
+  // Badges de Categoria (opportunityType)
+  --badge-site-bg: rgba(96, 165, 250, 0.16);
+  --badge-site-fg: #93c5fd;
+  --badge-site-border: rgba(96, 165, 250, 0.32);
+
+  --badge-youtube-bg: rgba(248, 113, 113, 0.16);
+  --badge-youtube-fg: #fca5a5;
+  --badge-youtube-border: rgba(248, 113, 113, 0.32);
+
+  --badge-work-bg: rgba(52, 211, 153, 0.16);
+  --badge-work-fg: #6ee7b7;
+  --badge-work-border: rgba(52, 211, 153, 0.32);
+
+  --badge-rising-bg: rgba(251, 191, 36, 0.16);
+  --badge-rising-fg: #fcd34d;
+  --badge-rising-border: rgba(251, 191, 36, 0.32);
+
+  --badge-intl-bg: rgba(167, 139, 250, 0.16);
+  --badge-intl-fg: #c4b5fd;
+  --badge-intl-border: rgba(167, 139, 250, 0.32);
+
+  // Badges de Estado (IdeaStatus)
+  --state-pending-bg: rgba(251, 191, 36, 0.15);
+  --state-pending-fg: #fcd34d;
+  --state-pending-border: rgba(251, 191, 36, 0.3);
+
+  --state-curated-bg: rgba(52, 211, 153, 0.15);
+  --state-curated-fg: #6ee7b7;
+  --state-curated-border: rgba(52, 211, 153, 0.3);
+
+  --state-duplicate-bg: rgba(148, 163, 184, 0.16);
+  --state-duplicate-fg: #cbd5e1;
+  --state-duplicate-border: rgba(148, 163, 184, 0.3);
+
+  --state-rejected-bg: rgba(248, 113, 113, 0.16);
+  --state-rejected-fg: #fca5a5;
+  --state-rejected-border: rgba(248, 113, 113, 0.32);
+
+  --state-archived-bg: rgba(168, 162, 158, 0.15);
+  --state-archived-fg: #d6d3d1;
+  --state-archived-border: rgba(168, 162, 158, 0.28);
+
+  // Origem (Humano vs Radar IA)
+  --origin-human-bg: rgba(168, 162, 158, 0.14);
+  --origin-human-fg: #e7e5e4;
+  --origin-human-border: rgba(168, 162, 158, 0.28);
+
+  --origin-radar-bg: rgba(96, 165, 250, 0.14);
+  --origin-radar-fg: #bfdbfe;
+  --origin-radar-border: rgba(96, 165, 250, 0.3);
+
+  // Indicador de tendência/potencial
+  --trend-track: #2c2b27;
+  --trend-high: #34d399;
+  --trend-medium: #fbbf24;
+  --trend-low: #94a3b8;
+
+  // Skeletons e overlay
+  --skeleton-base: #262522;
+  --skeleton-highlight: #32302c;
+  --backdrop-scrim: rgba(10, 10, 9, 0.72);
+
+  // Sombras (mais contidas em modo escuro, apoiadas por bordas)
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 6px 18px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+:root {
+  color-scheme: light dark;
+
+  // ------------------------------------------------------------------------
+  // 1. Cores — Modo Claro ("Papel Quente")
+  // ------------------------------------------------------------------------
+  --color-bg: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #efede7;
+  --color-surface-elevated: #ffffff;
+  --color-surface-hover: #faf9f6;
+
+  // Texto (WCAG AA >= 4.5:1)
+  --color-text-primary: #171717;
+  --color-text-secondary: #525252;
+  --color-text-muted: #63615b;
+  --color-text-inverse: #ffffff;
+
+  // Bordas e divisores (border-strong >= 3:1 para controlos de formulário)
+  --color-border: #e2dfd7;
+  --color-border-subtle: #ebe8e1;
+  --color-border-strong: #858178;
+
+  // Acento e interação
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-accent-subtle: rgba(29, 78, 216, 0.1);
+  --color-accent-solid: #1d4ed8;
+  --color-accent-solid-hover: #1e40af;
+  --color-accent-solid-fg: #ffffff;
+  --color-focus-ring: #1d4ed8;
+
+  // Seleção e scrollbars
+  --color-selection-bg: rgba(29, 78, 216, 0.16);
+  --color-selection-fg: #171717;
+  --color-scrollbar-track: #efede7;
+  --color-scrollbar-thumb: #7a766e;
+
+  // Feedback semântico
+  --color-success-bg: rgba(5, 150, 105, 0.1);
+  --color-success-fg: #047857;
+  --color-success-border: rgba(5, 150, 105, 0.26);
+
+  --color-warning-bg: rgba(217, 119, 6, 0.12);
+  --color-warning-fg: #92400e;
+  --color-warning-border: rgba(217, 119, 6, 0.28);
+
+  --color-danger-bg: rgba(220, 38, 38, 0.1);
+  --color-danger-fg: #b91c1c;
+  --color-danger-border: rgba(220, 38, 38, 0.26);
+
+  --color-info-bg: rgba(29, 78, 216, 0.1);
+  --color-info-fg: #1e40af;
+  --color-info-border: rgba(29, 78, 216, 0.24);
+
+  // Badges de Categoria (opportunityType)
+  --badge-site-bg: rgba(29, 78, 216, 0.1);
+  --badge-site-fg: #1e40af;
+  --badge-site-border: rgba(29, 78, 216, 0.24);
+
+  --badge-youtube-bg: rgba(220, 38, 38, 0.1);
+  --badge-youtube-fg: #b91c1c;
+  --badge-youtube-border: rgba(220, 38, 38, 0.24);
+
+  --badge-work-bg: rgba(5, 150, 105, 0.1);
+  --badge-work-fg: #047857;
+  --badge-work-border: rgba(5, 150, 105, 0.24);
+
+  --badge-rising-bg: rgba(217, 119, 6, 0.12);
+  --badge-rising-fg: #92400e;
+  --badge-rising-border: rgba(217, 119, 6, 0.28);
+
+  --badge-intl-bg: rgba(109, 40, 217, 0.1);
+  --badge-intl-fg: #6d28d9;
+  --badge-intl-border: rgba(109, 40, 217, 0.24);
+
+  // Badges de Estado (IdeaStatus)
+  --state-pending-bg: rgba(180, 83, 9, 0.1);
+  --state-pending-fg: #92400e;
+  --state-pending-border: rgba(180, 83, 9, 0.25);
+
+  --state-curated-bg: rgba(5, 150, 105, 0.1);
+  --state-curated-fg: #047857;
+  --state-curated-border: rgba(5, 150, 105, 0.25);
+
+  --state-duplicate-bg: rgba(71, 85, 105, 0.11);
+  --state-duplicate-fg: #334155;
+  --state-duplicate-border: rgba(71, 85, 105, 0.25);
+
+  --state-rejected-bg: rgba(185, 28, 28, 0.1);
+  --state-rejected-fg: #991b1b;
+  --state-rejected-border: rgba(185, 28, 28, 0.25);
+
+  --state-archived-bg: rgba(87, 83, 78, 0.1);
+  --state-archived-fg: #44403c;
+  --state-archived-border: rgba(87, 83, 78, 0.22);
+
+  // Origem (Humano vs Radar IA)
+  --origin-human-bg: rgba(87, 83, 78, 0.09);
+  --origin-human-fg: #292524;
+  --origin-human-border: rgba(87, 83, 78, 0.2);
+
+  --origin-radar-bg: rgba(29, 78, 216, 0.09);
+  --origin-radar-fg: #1e3a8a;
+  --origin-radar-border: rgba(29, 78, 216, 0.22);
+
+  // Indicador de tendência/potencial
+  --trend-track: #e6e3db;
+  --trend-high: #047857;
+  --trend-medium: #b45309;
+  --trend-low: #64748b;
+
+  // Skeletons e overlay
+  --skeleton-base: #efede7;
+  --skeleton-highlight: #f7f6f2;
+  --backdrop-scrim: rgba(23, 23, 23, 0.45);
+
+  // ------------------------------------------------------------------------
+  // 2. Tipografia e Larguras de Leitura
+  // ------------------------------------------------------------------------
+  --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  // Escala fluida (max <= 2.5x min para compatibilidade com zoom WCAG 1.4.4)
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-sm: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.65vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  --text-3xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  --measure-compact: 55ch;
+  --measure-reading: 68ch;
+  --measure-wide: 72ch;
+  --container-max: 80rem;
+
+  // ------------------------------------------------------------------------
+  // 3. Escala de Espaçamento (múltiplos de 4px)
+  // ------------------------------------------------------------------------
+  --space-1: 0.25rem;  // 4px
+  --space-2: 0.5rem;   // 8px
+  --space-3: 0.75rem;  // 12px
+  --space-4: 1rem;     // 16px
+  --space-5: 1.25rem;  // 20px
+  --space-6: 1.5rem;   // 24px
+  --space-7: 1.75rem;  // 28px
+  --space-8: 2rem;     // 32px
+  --space-9: 2.25rem;  // 36px
+  --space-10: 2.5rem;  // 40px
+  --space-11: 2.75rem; // 44px
+  --space-12: 3rem;    // 48px
+
+  // ------------------------------------------------------------------------
+  // 4. Raios e Sombras Subtis
+  // ------------------------------------------------------------------------
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(23, 23, 23, 0.04);
+  --shadow-sm: 0 2px 6px rgba(23, 23, 23, 0.05), 0 1px 2px rgba(23, 23, 23, 0.04);
+  --shadow-md: 0 10px 28px rgba(23, 23, 23, 0.09), 0 2px 6px rgba(23, 23, 23, 0.04);
+  --shadow-card-hover: 0 6px 18px rgba(23, 23, 23, 0.07), 0 1px 3px rgba(23, 23, 23, 0.04);
+
+  // ------------------------------------------------------------------------
+  // 5. Movimento
+  // ------------------------------------------------------------------------
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  accent-color: var(--color-accent-solid);
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+// Tema claro explícito (sobrepõe preferência de sistema)
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+// Tema escuro explícito
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  @include _dark-theme-tokens;
+}
+
+// Tema escuro automático do sistema (quando não há override explícito para light)
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include _dark-theme-tokens;
+  }
+}

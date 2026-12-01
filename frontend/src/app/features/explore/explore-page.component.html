@@ -1,0 +1,233 @@
+<section class="explore-page" aria-labelledby="explore-heading">
+  <header class="editorial-header">
+    <div class="editorial-header__content">
+      <span class="editorial-header__eyebrow">{{ 'explore.eyebrow' | t }}</span>
+      <h1 id="explore-heading" class="editorial-title">{{ 'explore.title' | t }}</h1>
+      <p class="editorial-header__subtitle">
+        {{ 'explore.subtitle' | t }}
+      </p>
+    </div>
+
+    <div class="editorial-header__actions">
+      <a class="btn btn--primary" routerLink="/submit">
+        <app-icon name="plus" [size]="16" />
+        {{ 'explore.ctaSubmit' | t }}
+      </a>
+    </div>
+  </header>
+
+  <section class="filter-bar" [attr.aria-label]="'explore.filtersRegionLabel' | t">
+    <div class="filter-bar__row">
+      <div class="filter-bar__search">
+        <label class="visually-hidden" for="ideas-search">{{ 'explore.searchLabel' | t }}</label>
+        <input
+          id="ideas-search"
+          type="search"
+          class="form-input"
+          dir="auto"
+          [placeholder]="'explore.searchPlaceholder' | t"
+          [value]="searchInput()"
+          (input)="onSearchChange($any($event.target).value)"
+        />
+      </div>
+
+      <div class="filter-bar__controls">
+        <div>
+          <label class="visually-hidden" for="filter-language">
+            {{ 'explore.languageFilterLabel' | t }}
+          </label>
+          <select
+            id="filter-language"
+            class="form-select"
+            [value]="selectedLanguage()"
+            (change)="onLanguageChange($any($event.target).value)"
+          >
+            <option value="">
+              {{ 'explore.allLanguages' | t: { count: availableLanguageOptions().length } }}
+            </option>
+            @for (lang of availableLanguageOptions(); track lang.value) {
+              <option [value]="lang.value">{{ lang.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="visually-hidden" for="filter-status">
+            {{ 'explore.statusFilterLabel' | t }}
+          </label>
+          <select
+            id="filter-status"
+            class="form-select"
+            [value]="selectedStatus()"
+            (change)="onStatusChange($any($event.target).value)"
+          >
+            <option value="">{{ 'explore.allStatuses' | t }}</option>
+            @for (opt of statusOptions(); track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="visually-hidden" for="filter-sort">
+            {{ 'explore.sortLabel' | t }}
+          </label>
+          <select
+            id="filter-sort"
+            class="form-select"
+            [value]="selectedSort()"
+            (change)="onSortChange($any($event.target).value)"
+          >
+            <option value="recent">{{ 'explore.sortRecent' | t }}</option>
+            <option value="mostLiked">{{ 'explore.sortMostLiked' | t }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar__chips" role="group" [attr.aria-label]="'explore.categoryGroupLabel' | t">
+      <button
+        type="button"
+        class="filter-chip"
+        [attr.aria-pressed]="selectedCategory() === ''"
+        (click)="selectCategory('')"
+      >
+        {{ 'explore.allCategories' | t }}
+      </button>
+      @for (cat of opportunityOptions(); track cat.value) {
+        <button
+          type="button"
+          class="filter-chip"
+          [attr.aria-pressed]="selectedCategory() === cat.value"
+          (click)="selectCategory(cat.value)"
+        >
+          {{ cat.label }}
+        </button>
+      }
+    </div>
+
+    <div class="filter-bar__summary">
+      <span class="mono-meta" aria-live="polite">
+        @if (state().status === 'loading') {
+          {{ 'explore.statusLoading' | t }}
+        } @else if (state().status === 'ready') {
+          @if (state().totalCount === 1) {
+            {{ 'explore.countSingle' | t }}
+          } @else {
+            {{ 'explore.countPlural' | t: { count: state().totalCount } }}
+          }
+        } @else if (state().status === 'empty') {
+          {{ 'explore.countEmpty' | t }}
+        } @else {
+          {{ 'explore.countError' | t }}
+        }
+      </span>
+
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn btn--ghost btn--sm" (click)="clearFilters()">
+          {{ 'explore.clearFilters' | t }}
+        </button>
+      }
+    </div>
+  </section>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="ideas-grid" aria-busy="true" [attr.aria-label]="'explore.loadingAria' | t">
+        @for (item of skeletonPlaceholders; track item) {
+          <div class="skeleton-card" aria-hidden="true">
+            <div class="skeleton-card__row">
+              <span class="skeleton skeleton-pill"></span>
+              <span class="skeleton skeleton-pill"></span>
+            </div>
+            <span class="skeleton skeleton-line skeleton-line--title"></span>
+            <span class="skeleton skeleton-line"></span>
+            <span class="skeleton skeleton-line skeleton-line--short"></span>
+            <div class="skeleton-card__row">
+              <span class="skeleton skeleton-pill"></span>
+              <span class="skeleton skeleton-pill"></span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('error') {
+      <section class="state-panel state-panel--error" role="alert">
+        <div class="state-panel__icon" aria-hidden="true">
+          <app-icon name="alert-triangle" [size]="24" />
+        </div>
+        <h2 class="state-panel__title">{{ 'explore.errorTitle' | t }}</h2>
+        <p class="state-panel__description">{{ state().errorMessage }}</p>
+        <div class="state-panel__actions">
+          <button type="button" class="btn btn--primary" (click)="retry()">
+            <app-icon name="rotate-ccw" [size]="16" />
+            {{ 'explore.retry' | t }}
+          </button>
+        </div>
+      </section>
+    }
+
+    @case ('empty') {
+      <section class="state-panel" aria-live="polite">
+        <div class="state-panel__icon" aria-hidden="true">
+          <app-icon name="search-x" [size]="24" />
+        </div>
+        <h2 class="state-panel__title">{{ 'explore.emptyTitle' | t }}</h2>
+        <p class="state-panel__description">
+          @if (hasActiveFilters()) {
+            {{ 'explore.emptyFiltered' | t }}
+          } @else {
+            {{ 'explore.emptyInitial' | t }}
+          }
+        </p>
+        <div class="state-panel__actions">
+          @if (hasActiveFilters()) {
+            <button type="button" class="btn btn--secondary" (click)="clearFilters()">
+              <app-icon name="rotate-ccw" [size]="16" />
+              {{ 'explore.clearFilters' | t }}
+            </button>
+          }
+          <a class="btn btn--primary" routerLink="/submit">
+            <app-icon name="plus" [size]="16" />
+            {{ 'explore.ctaSubmit' | t }}
+          </a>
+        </div>
+      </section>
+    }
+
+    @case ('ready') {
+      <div class="ideas-grid">
+        @for (idea of state().items; track idea.id) {
+          <app-idea-card [idea]="idea" (liked)="onIdeaLiked($event)" />
+        }
+      </div>
+
+      @if (state().totalPages > 1) {
+        <nav class="pagination-bar" [attr.aria-label]="'explore.paginationAria' | t">
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            [disabled]="state().page <= 1"
+            (click)="goToPage(state().page - 1)"
+          >
+            {{ 'explore.previousPage' | t }}
+          </button>
+
+          <span class="mono-meta">
+            {{ 'explore.pageInfo' | t: { page: state().page, total: state().totalPages } }}
+          </span>
+
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            [disabled]="!state().hasNext"
+            (click)="goToPage(state().page + 1)"
+          >
+            {{ 'explore.nextPage' | t }}
+          </button>
+        </nav>
+      }
+    }
+  }
+</section>
